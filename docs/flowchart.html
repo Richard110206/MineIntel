@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>矿小智 — 多智能体协作流程图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0e1a;
+    --bg-mid: #111827;
+    --bg-card: #1a2235;
+    --bg-card-hover: #1e293b;
+    --border: #2a3a52;
+    --border-glow: #334155;
+    --text-primary: #e8ecf4;
+    --text-secondary: #94a3b8;
+    --text-dim: #64748b;
+
+    --orchestrator: #f59e0b;
+    --orchestrator-bg: rgba(245, 158, 11, 0.08);
+    --orchestrator-border: rgba(245, 158, 11, 0.3);
+
+    --domain: #06b6d4;
+    --domain-bg: rgba(6, 182, 212, 0.08);
+    --domain-border: rgba(6, 182, 212, 0.3);
+
+    --mining: #10b981;
+    --mining-bg: rgba(16, 185, 129, 0.08);
+    --mining-border: rgba(16, 185, 129, 0.3);
+
+    --frontier: #8b5cf6;
+    --frontier-bg: rgba(139, 92, 246, 0.08);
+    --frontier-border: rgba(139, 92, 246, 0.3);
+
+    --synthesizer: #f97316;
+    --synthesizer-bg: rgba(249, 115, 22, 0.08);
+    --synthesizer-border: rgba(249, 115, 22, 0.3);
+
+    --discussion: #ec4899;
+    --discussion-bg: rgba(236, 72, 153, 0.08);
+    --discussion-border: rgba(236, 72, 153, 0.3);
+
+    --output: #22d3ee;
+    --output-bg: rgba(34, 211, 238, 0.06);
+    --output-border: rgba(34, 211, 238, 0.3);
+
+    --tool-bg: rgba(255, 255, 255, 0.05);
+    --tool-border: rgba(255, 255, 255, 0.1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(6, 182, 212, 0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 20%, rgba(139, 92, 246, 0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 80%, rgba(245, 158, 11, 0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .header-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--orchestrator);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .header h1 {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e8ecf4 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header h1 span {
+    background: linear-gradient(135deg, var(--orchestrator) 0%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ===== LEGEND ===== */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 28px;
+    margin-bottom: 48px;
+    padding: 20px 28px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .legend-item.type-tool .legend-dot {
+    border-radius: 100px;
+    width: 24px; height: 6px;
+  }
+
+  /* ===== PHASE LABELS ===== */
+  .phase-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .phase-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+  }
+
+  .phase-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+  }
+
+  .phase-title strong {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  /* ===== FLOW SECTIONS ===== */
+  .flow-section {
+    margin-bottom: 12px;
+  }
+
+  /* ===== CONNECTOR ARROWS ===== */
+  .connector {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+    position: relative;
+  }
+
+  .connector-line {
+    width: 2px;
+    height: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .connector-line::before {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 200%;
+    background: linear-gradient(to bottom, transparent, var(--text-dim), transparent);
+    animation: flow-down 2s linear infinite;
+  }
+
+  @keyframes flow-down {
+    0% { top: -100%; }
+    100% { top: 100%; }
+  }
+
+  .connector-line.split {
+    height: 40px;
+    width: 100%;
+    position: relative;
+  }
+
+  .connector-line.split::before,
+  .connector-line.split::after {
+    background: linear-gradient(to bottom, var(--text-dim), transparent);
+    height: 100%;
+    top: 0;
+    width: 2px;
+    animation: flow-down 2s linear infinite;
+  }
+
+  .connector-line.split::before { left: 16.67%; }
+  .connector-line.split::after { left: 83.33%; display: none; }
+
+  .connector.fork {
+    position: relative;
+    height: 40px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .connector.fork::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 50%;
+    background: linear-gradient(to bottom, var(--text-dim), transparent);
+  }
+
+  .connector.fork::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 16.67%;
+    width: 66.66%;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--text-dim), transparent);
+  }
+
+  .connector.merge {
+    position: relative;
+    height: 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .connector.merge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16.67%;
+    width: 66.66%;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--text-dim), transparent);
+  }
+
+  .connector.merge::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 50%;
+    background: linear-gradient(to bottom, transparent, var(--text-dim));
+  }
+
+  /* ===== USER INPUT BOX ===== */
+  .input-box {
+    background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 32px;
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .input-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent);
+  }
+
+  .input-box .icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .input-box .label {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .input-box .query {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+
+  .input-box .query em {
+    font-style: normal;
+    color: var(--orchestrator);
+  }
+
+  /* ===== ORCHESTRATOR ===== */
+  .orchestrator-box {
+    background: var(--orchestrator-bg);
+    border: 1px solid var(--orchestrator-border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    max-width: 720px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .orchestrator-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--orchestrator), transparent);
+  }
+
+  .orch-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .orch-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .orch-info h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--orchestrator);
+    line-height: 1.3;
+  }
+
+  .orch-info .sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .orch-body {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .subtask {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .subtask .st-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .subtask .st-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* ===== AGENT CARDS GRID ===== */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    position: relative;
+  }
+
+  .agent-card {
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .agent-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+  }
+
+  .agent-card.domain {
+    background: var(--domain-bg);
+    border: 1px solid var(--domain-border);
+  }
+  .agent-card.domain::before {
+    background: linear-gradient(to right, transparent, var(--domain), transparent);
+  }
+
+  .agent-card.mining {
+    background: var(--mining-bg);
+    border: 1px solid var(--mining-border);
+  }
+  .agent-card.mining::before {
+    background: linear-gradient(to right, transparent, var(--mining), transparent);
+  }
+
+  .agent-card.frontier {
+    background: var(--frontier-bg);
+    border: 1px solid var(--frontier-border);
+  }
+  .agent-card.frontier::before {
+    background: linear-gradient(to right, transparent, var(--frontier), transparent);
+  }
+
+  .agent-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .agent-emoji {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .domain .agent-emoji { background: rgba(6, 182, 212, 0.15); }
+  .mining .agent-emoji { background: rgba(16, 185, 129, 0.15); }
+  .frontier .agent-emoji { background: rgba(139, 92, 246, 0.15); }
+
+  .agent-name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .domain .agent-name { color: var(--domain); }
+  .mining .agent-name { color: var(--mining); }
+  .frontier .agent-name { color: var(--frontier); }
+
+  .agent-role {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* Tools section */
+  .tools-section {
+    margin-bottom: 14px;
+  }
+
+  .tools-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .tools-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tool-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: var(--tool-bg);
+    border: 1px solid var(--tool-border);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    transition: background 0.2s;
+  }
+
+  .tool-badge:hover {
+    background: rgba(255,255,255,0.08);
+  }
+
+  .tool-badge .tool-icon {
+    font-size: 10px;
+    opacity: 0.7;
+  }
+
+  /* Strategy section */
+  .strategy-section {
+    margin-bottom: 14px;
+  }
+
+  .strategy-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .strategy-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    border-left: 2px solid;
+  }
+
+  .domain .strategy-text { border-color: var(--domain); }
+  .mining .strategy-text { border-color: var(--mining); }
+  .frontier .strategy-text { border-color: var(--frontier); }
+
+  .strategy-text code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--text-primary);
+  }
+
+  /* Output section */
+  .output-section .strategy-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .output-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .output-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+  }
+
+  .output-list li::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  .domain .output-list li::before { background: var(--domain); }
+  .mining .output-list li::before { background: var(--mining); }
+  .frontier .output-list li::before { background: var(--frontier); }
+
+  /* ===== DISCUSSION PHASE ===== */
+  .discussion-box {
+    background: var(--discussion-bg);
+    border: 1px solid var(--discussion-border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .discussion-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--discussion), transparent);
+  }
+
+  .discussion-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .discussion-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(236, 72, 153, 0.15);
+    border: 1px solid rgba(236, 72, 153, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .discussion-info h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--discussion);
+  }
+
+  .discussion-info .sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .discussion-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 8px 0;
+  }
+
+  .disc-agent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.06);
+    min-width: 120px;
+  }
+
+  .disc-agent .da-emoji { font-size: 20px; }
+  .disc-agent .da-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .disc-arrow-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
+  }
+
+  .disc-arrow {
+    font-size: 10px;
+    color: var(--discussion);
+    opacity: 0.6;
+    animation: arrow-pulse 1.5s ease-in-out infinite;
+  }
+
+  .disc-arrow:nth-child(2) { animation-delay: 0.2s; }
+
+  @keyframes arrow-pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.9; }
+  }
+
+  .discussion-rounds {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .round-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .round-badge .rb-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--discussion);
+  }
+
+  .round-arrow {
+    color: var(--discussion);
+    opacity: 0.4;
+    font-size: 14px;
+  }
+
+  .convergence-box {
+    margin-top: 16px;
+    text-align: center;
+    padding: 10px 20px;
+    background: rgba(0,0,0,0.15);
+    border: 1px dashed rgba(236, 72, 153, 0.25);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .convergence-box code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(236, 72, 153, 0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--discussion);
+    font-size: 11px;
+  }
+
+  /* ===== SYNTHESIZER ===== */
+  .synth-box {
+    background: var(--synthesizer-bg);
+    border: 1px solid var(--synthesizer-border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .synth-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--synthesizer), transparent);
+  }
+
+  .synth-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .synth-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(249, 115, 22, 0.15);
+    border: 1px solid rgba(249, 115, 22, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .synth-info h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--synthesizer);
+  }
+
+  .synth-info .sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .synth-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .synth-step {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .synth-step .ss-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--synthesizer);
+    opacity: 0.6;
+    margin-bottom: 4px;
+  }
+
+  .synth-step .ss-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .synth-step .ss-text strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .synth-step .ss-text code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: rgba(249, 115, 22, 0.1);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--synthesizer);
+  }
+
+  /* ===== FINAL OUTPUT ===== */
+  .output-box {
+    background: var(--output-bg);
+    border: 1px solid var(--output-border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .output-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--output), transparent);
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .output-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(34, 211, 238, 0.15);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .output-info h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--output);
+  }
+
+  .output-info .sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .report-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .report-section:hover {
+    border-color: rgba(34, 211, 238, 0.2);
+    background: rgba(0,0,0,0.2);
+  }
+
+  .rs-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--output);
+    opacity: 0.5;
+    flex-shrink: 0;
+    margin-top: 1px;
+    min-width: 20px;
+  }
+
+  .rs-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .rs-text strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .rs-text .rs-desc {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* ===== SVG ARROWS ===== */
+  .svg-arrows {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== ANIMATION ENTRANCE ===== */
+  .flow-section {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeInUp 0.5s ease forwards;
+  }
+
+  .flow-section:nth-child(1) { animation-delay: 0.1s; }
+  .flow-section:nth-child(2) { animation-delay: 0.2s; }
+  .flow-section:nth-child(3) { animation-delay: 0.3s; }
+  .flow-section:nth-child(4) { animation-delay: 0.5s; }
+  .flow-section:nth-child(5) { animation-delay: 0.6s; }
+  .flow-section:nth-child(6) { animation-delay: 0.7s; }
+  .flow-section:nth-child(7) { animation-delay: 0.8s; }
+  .flow-section:nth-child(8) { animation-delay: 0.9s; }
+  .flow-section:nth-child(9) { animation-delay: 1.0s; }
+  .flow-section:nth-child(10) { animation-delay: 1.1s; }
+
+  @keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== BACKGROUND GRID ===== */
+  .bg-grid {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== TOOL SECTION LABEL ===== */
+  .tool-section-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tool-section-header .tsh-icon {
+    font-size: 11px;
+    opacity: 0.5;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .page-wrapper { padding: 24px 16px 60px; }
+    .header h1 { font-size: 28px; }
+    .agents-grid { grid-template-columns: 1fr; }
+    .synth-body { grid-template-columns: 1fr; }
+    .report-grid { grid-template-columns: 1fr; }
+    .orch-body { grid-template-columns: 1fr; }
+    .discussion-flow { flex-direction: column; gap: 8px; }
+    .disc-arrow-group { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="page-wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">
+      <span class="dot"></span>
+      MineIntel &middot; Multi-Agent Architecture
+    </div>
+    <h1><span>矿小智</span> — 多智能体协作流程图</h1>
+    <p>基于多智能体协作的科创项目智能孵化助手，覆盖从选题分析到导师推荐的全流程</p>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--orchestrator)"></div>
+      编排器 Orchestrator
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--domain)"></div>
+      领域分析师
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--mining)"></div>
+      矿井应用研究专家
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--frontier)"></div>
+      行业前沿技术专家
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--discussion)"></div>
+      协同讨论
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--synthesizer)"></div>
+      综合器 Synthesizer
+    </div>
+    <div class="legend-item type-tool">
+      <div class="legend-dot" style="background:var(--text-dim)"></div>
+      MCP 工具调用
+    </div>
+  </div>
+
+  <!-- ===== PHASE 1: USER INPUT ===== -->
+  <div class="flow-section">
+    <div class="phase-label">
+      <div class="phase-num">01</div>
+      <div class="phase-title">用户输入 <strong>User Input</strong></div>
+    </div>
+    <div class="input-box">
+      <div class="icon">&#x1f4dd;</div>
+      <div class="label">自然语言输入</div>
+      <div class="query">"<em>计算机视觉</em>在<em>矿井</em>中的应用"</div>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ===== PHASE 2: ORCHESTRATOR ===== -->
+  <div class="flow-section">
+    <div class="phase-label">
+      <div class="phase-num">02</div>
+      <div class="phase-title">任务规划 <strong>Task Planning &amp; Decomposition</strong></div>
+    </div>
+    <div class="orchestrator-box">
+      <div class="orch-header">
+        <div class="orch-icon">&#x2699;&#xfe0f;</div>
+        <div class="orch-info">
+          <h3>编排器 Orchestrator</h3>
+          <div class="sub">LLM 任务分解 · 智能体调度 · 讨论控制 · 结果聚合</div>
+        </div>
+      </div>
+      <div class="orch-body">
+        <div class="subtask">
+          <div class="st-label">子任务 A</div>
+          <div class="st-value" style="color:var(--domain)">领域应用场景分析</div>
+        </div>
+        <div class="subtask">
+          <div class="st-label">子任务 B</div>
+          <div class="st-value" style="color:var(--mining)">矿井应用文献检索</div>
+        </div>
+        <div class="subtask">
+          <div class="st-label">子任务 C</div>
+          <div class="st-value" style="color:var(--frontier)">行业前沿技术追踪</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector fork"></div>
+
+  <!-- ===== PHASE 3: PARALLEL AGENTS ===== -->
+  <div class="flow-section">
+    <div class="phase-label">
+      <div class="phase-num">03</div>
+      <div class="phase-title">并行研究 <strong>Parallel Research</strong> — 三个智能体同时执行</div>
+    </div>
+    <div class="agents-grid">
+
+      <!-- DOMAIN ANALYST -->
+      <div class="agent-card domain">
+        <div class="agent-head">
+          <div class="agent-emoji">&#x1f9ec;</div>
+          <div>
+            <div class="agent-name">领域分析师</div>
+            <div class="agent-role">Domain Analyst</div>
+          </div>
+        </div>
+
+        <div class="tools-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f527;</span>
+            <div class="tools-label">调用工具</div>
+          </div>
+          <div class="tools-list">
+            <span class="tool-badge"><span class="tool-icon">&#x1f4be;</span> search_semantic_local</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f310;</span> web_search_chinese</span>
+            <span class="tool-badge"><span class="tool-icon">&#x23f0;</span> get_current_time</span>
+          </div>
+        </div>
+
+        <div class="strategy-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f4a1;</span>
+            <div class="strategy-label">检索策略</div>
+          </div>
+          <div class="strategy-text">
+            以 RAG 本地知识库为主，中文网络搜索为辅<br>
+            关键词：<code>{技术} 矿井</code>、<code>{技术} 井下</code>、<code>{技术} 矿业</code>
+          </div>
+        </div>
+
+        <div class="output-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f4cb;</span>
+            <div class="strategy-label">输出内容</div>
+          </div>
+          <ul class="output-list">
+            <li>典型应用场景分析</li>
+            <li>矿井特殊技术难点</li>
+            <li>研究趋势概览</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- MINING APP SEARCHER -->
+      <div class="agent-card mining">
+        <div class="agent-head">
+          <div class="agent-emoji">&#x1f4d6;</div>
+          <div>
+            <div class="agent-name">矿井应用研究专家</div>
+            <div class="agent-role">Mining App Searcher</div>
+          </div>
+        </div>
+
+        <div class="tools-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f527;</span>
+            <div class="tools-label">调用工具</div>
+          </div>
+          <div class="tools-list">
+            <span class="tool-badge"><span class="tool-icon">&#x1f310;</span> web_search_chinese</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f50d;</span> google_search</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f517;</span> web_parse</span>
+            <span class="tool-badge"><span class="tool-icon">&#x23f0;</span> get_current_time</span>
+          </div>
+        </div>
+
+        <div class="strategy-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f4a1;</span>
+            <div class="strategy-label">检索策略</div>
+          </div>
+          <div class="strategy-text">
+            分两类检索：<br>
+            <strong>A.</strong> 经典论文 (2020-2023)<br>
+            <strong>B.</strong> 最新论文 (2024-至今)<br>
+            目标期刊：煤炭学报、采矿与安全工程学报等
+          </div>
+        </div>
+
+        <div class="output-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f4cb;</span>
+            <div class="strategy-label">输出内容</div>
+          </div>
+          <ul class="output-list">
+            <li>经典代表性论文（含摘要与核心贡献）</li>
+            <li>最新前沿论文（含摘要与核心贡献）</li>
+            <li>中文核心期刊论文推荐</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- FRONTIER TECH SEARCHER -->
+      <div class="agent-card frontier">
+        <div class="agent-head">
+          <div class="agent-emoji">&#x1f680;</div>
+          <div>
+            <div class="agent-name">行业前沿技术专家</div>
+            <div class="agent-role">Frontier Tech Searcher</div>
+          </div>
+        </div>
+
+        <div class="tools-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f527;</span>
+            <div class="tools-label">调用工具（最多）</div>
+          </div>
+          <div class="tools-list">
+            <span class="tool-badge"><span class="tool-icon">&#x1f393;</span> google_scholar</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f4e4;</span> arxiv_search</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f465;</span> search_dblp</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f4bb;</span> search_github</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f310;</span> web_search_chinese</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f50d;</span> google_search</span>
+            <span class="tool-badge"><span class="tool-icon">&#x1f517;</span> web_parse</span>
+          </div>
+        </div>
+
+        <div class="strategy-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f4a1;</span>
+            <div class="strategy-label">检索策略</div>
+          </div>
+          <div class="strategy-text">
+            分三类检索：<br>
+            <strong>A.</strong> 经典论文 — Scholar/arXiv/DBLP<br>
+            <strong>B.</strong> 最新论文 — 顶会 CVPR/NeurIPS等<br>
+            <strong>C.</strong> GitHub — 开源仓库（按 stars 排序）
+          </div>
+        </div>
+
+        <div class="output-section">
+          <div class="tool-section-header">
+            <span class="tsh-icon">&#x1f4cb;</span>
+            <div class="strategy-label">输出内容</div>
+          </div>
+          <ul class="output-list">
+            <li>国际学术文献（经典 + 前沿）</li>
+            <li>GitHub 开源仓库推荐（baseline）</li>
+            <li>各仓库的 star 数、语言、适用原因</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector merge"></div>
+
+  <!-- ===== PHASE 4: DISCUSSION ===== -->
+  <div class="flow-section">
+    <div class="phase-label">
+      <div class="phase-num">04</div>
+      <div class="phase-title">协同讨论 <strong>Collaborative Discussion</strong> — 最多 2 轮</div>
+    </div>
+    <div class="discussion-box">
+      <div class="discussion-header">
+        <div class="discussion-icon">&#x1f4ac;</div>
+        <div class="discussion-info">
+          <h3>多智能体协同讨论</h3>
+          <div class="sub">各智能体审阅彼此的研究成果，进行交叉验证与补充</div>
+        </div>
+      </div>
+
+      <div class="discussion-flow">
+        <div class="disc-agent">
+          <div class="da-emoji">&#x1f9ec;</div>
+          <div class="da-name" style="color:var(--domain)">领域分析师</div>
+        </div>
+
+        <div class="disc-arrow-group">
+          <div class="disc-arrow">&#x279c;</div>
+          <div class="disc-arrow">&#x279c;</div>
+        </div>
+
+        <div class="disc-agent">
+          <div class="da-emoji">&#x1f4d6;</div>
+          <div class="da-name" style="color:var(--mining)">矿井应用专家</div>
+        </div>
+
+        <div class="disc-arrow-group">
+          <div class="disc-arrow">&#x279c;</div>
+          <div class="disc-arrow">&#x279c;</div>
+        </div>
+
+        <div class="disc-agent">
+          <div class="da-emoji">&#x1f680;</div>
+          <div class="da-name" style="color:var(--frontier)">前沿技术专家</div>
+        </div>
+      </div>
+
+      <div class="discussion-rounds">
+        <div class="round-badge">
+          <span>Round</span>
+          <span class="rb-num">1</span>
+        </div>
+        <span class="round-arrow">&#x27A1;</span>
+        <div class="round-badge">
+          <span>Round</span>
+          <span class="rb-num">2</span>
+        </div>
+        <span class="round-arrow">&#x27A1;</span>
+        <div class="round-badge">
+          <span style="color:var(--text-primary);font-weight:600">收敛检查</span>
+        </div>
+      </div>
+
+      <div class="convergence-box">
+        收敛条件：检测到 <code>"无需继续"</code> 或 <code>"讨论已充分"</code> 时自动终止讨论，进入综合阶段
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ===== PHASE 5: SYNTHESIS ===== -->
+  <div class="flow-section">
+    <div class="phase-label">
+      <div class="phase-num">05</div>
+      <div class="phase-title">综合报告生成 <strong>Synthesis &amp; Faculty Matching</strong></div>
+    </div>
+    <div class="synth-box">
+      <div class="synth-header">
+        <div class="synth-icon">&#x1f3af;</div>
+        <div class="synth-info">
+          <h3>综合器 Synthesizer</h3>
+          <div class="sub">汇总全部研究成果 · 论文去重交叉验证 · RAG导师匹配 · 生成结构化报告</div>
+        </div>
+      </div>
+
+      <div class="tools-section" style="margin-bottom:14px">
+        <div class="tool-section-header">
+          <span class="tsh-icon">&#x1f527;</span>
+          <div class="tools-label">调用工具</div>
+        </div>
+        <div class="tools-list">
+          <span class="tool-badge"><span class="tool-icon">&#x1f4be;</span> search_semantic_local</span>
+          <span class="tool-badge"><span class="tool-icon">&#x23f0;</span> get_current_time</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:6px;">
+          &#x1f4a1; 通过 RAG 本地知识库检索，根据研究方向匹配 2-3 位相关导师
+        </div>
+      </div>
+
+      <div class="synth-body">
+        <div class="synth-step">
+          <div class="ss-num">STEP 01</div>
+          <div class="ss-text">
+            <strong>整合全部结果</strong><br>
+            汇总三位专家的研究成果及讨论内容
+          </div>
+        </div>
+        <div class="synth-step">
+          <div class="ss-num">STEP 02</div>
+          <div class="ss-text">
+            <strong>论文去重与交叉验证</strong><br>
+            消除重复推荐，验证论文与场景的匹配度
+          </div>
+        </div>
+        <div class="synth-step">
+          <div class="ss-num">STEP 03</div>
+          <div class="ss-text">
+            <strong>导师匹配</strong><br>
+            调用 <code>search_semantic_local</code> 检索研究方向匹配的教授/副教授
+          </div>
+        </div>
+        <div class="synth-step">
+          <div class="ss-num">STEP 04</div>
+          <div class="ss-text">
+            <strong>生成结构化报告</strong><br>
+            输出 Markdown 格式报告，保存至 <code>result/</code> 目录
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div></div>
+
+  <!-- ===== PHASE 6: FINAL OUTPUT ===== -->
+  <div class="flow-section">
+    <div class="phase-label">
+      <div class="phase-num">06</div>
+      <div class="phase-title">最终输出 <strong>Structured Research Report</strong></div>
+    </div>
+    <div class="output-box">
+      <div class="output-header">
+        <div class="output-icon">&#x1f4ca;</div>
+        <div class="output-info">
+          <h3>科创项目分析报告</h3>
+          <div class="sub">结构化输出，可直接作为科创申报书素材</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="report-section">
+          <div class="rs-num">01</div>
+          <div class="rs-text">
+            <strong>应用场景概述</strong>
+            <span class="rs-desc">技术在该领域的典型应用场景梳理</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num">02</div>
+          <div class="rs-text">
+            <strong>矿井特殊技术难点</strong>
+            <span class="rs-desc">井下环境带来的独特技术挑战</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num">03</div>
+          <div class="rs-text">
+            <strong>推荐论文 — 中文核心</strong>
+            <span class="rs-desc">经典代表性论文 + 最新前沿论文</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num">04</div>
+          <div class="rs-text">
+            <strong>推荐论文 — 国际学术</strong>
+            <span class="rs-desc">顶会/顶刊论文，含摘要与核心贡献</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num">05</div>
+          <div class="rs-text">
+            <strong>推荐 GitHub 开源仓库</strong>
+            <span class="rs-desc">可用作 baseline，含 star、语言、适用原因</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num">06</div>
+          <div class="rs-text">
+            <strong>研究演进趋势</strong>
+            <span class="rs-desc">技术发展脉络与未来方向分析</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num">07</div>
+          <div class="rs-text">
+            <strong>研究建议</strong>
+            <span class="rs-desc">适合本科生的选题建议与技术路线</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num">08</div>
+          <div class="rs-text">
+            <strong>推荐导师</strong>
+            <span class="rs-desc">基于研究方向匹配的 2-3 位导师</span>
+          </div>
+        </div>
+        <div class="report-section">
+          <div class="rs-num" style="opacity:0.35">+</div>
+          <div class="rs-text">
+            <strong>附录：搜索路径溯源</strong>
+            <span class="rs-desc">全部工具调用记录，结果可追溯验证</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Subtle parallax on mouse move for depth
+  document.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 2;
+    const y = (e.clientY / window.innerHeight - 0.5) * 2;
+    document.body.style.setProperty('--mx', x);
+    document.body.style.setProperty('--my', y);
+  });
+</script>
+
+</body>
+</html>
